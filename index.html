@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sudoku</title>
+</head>
+<body>
+
+    <h1>Sudoku</h1>
+    <h3 id="mensagem">Preencha os números de 1 a 9 sem repetir nas linhas, colunas e blocos 3x3!</h3>
+
+    <table border="2" cellpadding="5" cellspacing="0" style="text-align: center; font-family: sans-serif;">
+        <tbody id="tabuleiro">
+            </tbody>
+    </table>
+
+    <br>
+    <button onclick="verificarSolucao()" style="padding: 10px 20px; font-size: 16px;">Verificar Resposta</button>
+    <button onclick="novoJogo()" style="padding: 10px 20px; font-size: 16px;">Novo Jogo</button>
+
+    <script>
+        // Uma matriz gabarito base válida de Sudoku
+        const gabaritoBase = [
+            [5, 3, 4, 6, 7, 8, 9, 1, 2],
+            [6, 7, 2, 1, 9, 5, 3, 4, 8],
+            [1, 9, 8, 3, 4, 2, 5, 6, 7],
+            [8, 5, 9, 7, 6, 1, 4, 2, 3],
+            [4, 2, 6, 8, 5, 3, 7, 9, 1],
+            [7, 1, 3, 9, 2, 4, 8, 5, 6],
+            [9, 6, 1, 5, 3, 7, 2, 8, 4],
+            [2, 8, 7, 4, 1, 9, 6, 3, 5],
+            [3, 4, 5, 2, 8, 6, 1, 7, 9]
+        ];
+
+        let solucaoAtual = [];
+
+        function embaralharGabarito() {
+            // Cria uma cópia profunda do gabarito base
+            solucaoAtual = JSON.parse(JSON.stringify(gabaritoBase));
+            
+            // Embaralha números de 1 a 9 para criar um jogo novo e válido
+            let numeros = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            numeros.sort(() => Math.random() - 0.5);
+
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    let valorOriginal = solucaoAtual[r][c];
+                    solucaoAtual[r][c] = numeros[valorOriginal - 1];
+                }
+            }
+        }
+
+        function novoJogo() {
+            embaralharGabarito();
+            const corpoTabela = document.getElementById('tabuleiro');
+            corpoTabela.innerHTML = ''; // Limpa o tabuleiro anterior
+            document.getElementById('mensagem').innerText = "Preencha os números de 1 a 9!";
+
+            for (let r = 0; r < 9; r++) {
+                const linha = document.createElement('tr');
+                
+                // Adiciona uma borda inferior mais grossa para separar os blocos 3x3
+                if (r === 2 || r === 5) {
+                    linha.style.borderBottom = "4px solid black";
+                }
+
+                for (let c = 0; c < 9; c++) {
+                    const célula = document.createElement('td');
+                    
+                    // Adiciona uma borda direita mais grossa para separar os blocos 3x3
+                    if (c === 2 || c === 5) {
+                        célula.style.borderRight = "4px solid black";
+                    }
+
+                    // Chance de 60% de ocultar o número para o jogador adivinhar
+                    if (Math.random() > 0.4) {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.id = `c-${r}-${c}`;
+                        // Configuração de tamanho do input sem CSS tradicional
+                        input.style.width = '30px';
+                        input.style.height = '30px';
+                        input.style.textAlign = 'center';
+                        input.style.fontSize = '18px';
+                        
+                        célula.appendChild(input);
+                    } else {
+                        // Mostra o número fixo do sistema
+                        célula.innerText = solucaoAtual[r][c];
+                        célula.style.width = '36px';
+                        célula.style.height = '36px';
+                        célula.style.fontSize = '18px';
+                        célula.style.fontWeight = 'bold';
+                        célula.style.backgroundColor = '#e0e0e0'; // Apenas para diferenciar o que é fixo
+                    }
+                    linha.appendChild(célula);
+                }
+                corpoTabela.appendChild(linha);
+            }
+        }
+
+        function verificarSolucao() {
+            let correto = true;
+
+            for (let r = 0; r < 9; r++) {
+                for (let c = 0; c < 9; c++) {
+                    const input = document.getElementById(`c-${r}-${c}`);
+                    
+                    // Se for um campo que o usuário precisava preencher
+                    if (input) {
+                        const valorUsuario = parseInt(input.value);
+                        if (valorUsuario !== solucaoAtual[r][c]) {
+                            correto = false;
+                            input.style.backgroundColor = '#ffcccc'; // Sinaliza erro em vermelho
+                        } else {
+                            input.style.backgroundColor = '#ccffcc'; // Sinaliza acerto em verde
+                        }
+                    }
+                }
+            }
+
+            const mensagem = document.getElementById('mensagem');
+            if (correto) {
+                mensagem.innerText = "Parabéns! Você resolveu o Sudoku corretamente! 🎉";
+            } else {
+                mensagem.innerText = "Existem erros ou campos vazios. Tente novamente! ❌";
+            }
+        }
+
+        // Inicia o primeiro jogo assim que a página carrega
+        novoJogo();
+    </script>
+
+</body>
+</html>
